@@ -35,19 +35,28 @@ class _StartupPageState extends State<StartupPage> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.favorite, size: 64, color: Colors.teal),
-            SizedBox(height: 12),
-            Text(
+            CircleAvatar(
+              radius: 38,
+              backgroundColor: Colors.teal.shade50,
+              child: const Icon(Icons.favorite, size: 40, color: Colors.teal),
+            ),
+            const SizedBox(height: 16),
+            const Text(
               'SehatTrack SDG3 - 143',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 16),
-            CircularProgressIndicator(),
+            const SizedBox(height: 4),
+            const Text(
+              'Catatan Aktivitas Sehat Harian',
+              style: TextStyle(fontSize: 13, color: Colors.black54),
+            ),
+            const SizedBox(height: 20),
+            const CircularProgressIndicator(strokeWidth: 3),
           ],
         ),
       ),

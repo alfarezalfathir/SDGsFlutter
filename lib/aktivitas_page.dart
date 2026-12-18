@@ -62,15 +62,19 @@ class _AktivitasPageState extends State<AktivitasPage> {
                 controller: namaC,
                 decoration: const InputDecoration(labelText: 'Nama Aktivitas'),
               ),
+              const SizedBox(height: 12),
               TextField(
                 controller: durasiC,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Durasi (menit)'),
               ),
+              const SizedBox(height: 12),
               TextField(
                 controller: catatanC,
+                maxLines: 2,
                 decoration: const InputDecoration(labelText: 'Catatan'),
               ),
+              const SizedBox(height: 12),
               TextField(
                 controller: tanggalC,
                 decoration: const InputDecoration(
@@ -157,6 +161,10 @@ class _AktivitasPageState extends State<AktivitasPage> {
             child: const Text('Batal'),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () {
               Navigator.pop(ctx, true);
             },
@@ -228,35 +236,80 @@ class _AktivitasPageState extends State<AktivitasPage> {
           }
           if (snapshot.hasError) {
             return Center(
-              child: Text('Gagal memuat data: ${snapshot.error}'),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  'Gagal memuat data: ${snapshot.error}',
+                  textAlign: TextAlign.center,
+                ),
+              ),
             );
           }
 
           final daftar = snapshot.data ?? [];
           if (daftar.isEmpty) {
-            return const Center(
-              child: Text('Belum ada catatan aktivitas sehat.'),
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.monitor_heart_outlined,
+                    size: 48,
+                    color: Colors.teal.shade200,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Belum ada catatan aktivitas sehat.',
+                    style: TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Tekan tombol + untuk menambah aktivitas.',
+                    style: TextStyle(fontSize: 13, color: Colors.black54),
+                  ),
+                ],
+              ),
             );
           }
 
           return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
             itemCount: daftar.length,
             itemBuilder: (context, index) {
               final item = daftar[index];
+              final catatan = (item['catatan'] ?? '').toString().trim();
               return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  title: Text(
-                    '${item['nama_aktivitas']} (${item['durasi_menit']} menit)',
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
                   ),
-                  subtitle: Text(
-                    '${item['tanggal']} • ${item['catatan'] ?? '-'}',
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.teal.shade50,
+                    child: const Icon(
+                      Icons.directions_run,
+                      color: Colors.teal,
+                    ),
+                  ),
+                  title: Text(
+                    '${item['nama_aktivitas']}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      catatan.isEmpty
+                          ? '${item['durasi_menit']} menit • ${item['tanggal']}'
+                          : '${item['durasi_menit']} menit • ${item['tanggal']}\n$catatan',
+                    ),
                   ),
                   onTap: () {
                     _bukaForm(item: item);
                   },
                   trailing: IconButton(
                     icon: const Icon(Icons.delete, color: Colors.red),
+                    tooltip: 'Hapus',
                     onPressed: () {
                       _konfirmasiHapus(
                         item['id'].toString(),
